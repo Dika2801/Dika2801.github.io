@@ -209,7 +209,6 @@ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const canvas=document.getElementById('nexusCanvas');
 const stage=document.getElementById('nexusStage');
@@ -234,7 +233,7 @@ if(canvas&&stage){
  const cyan=new THREE.MeshStandardMaterial({color:0x42dfff,emissive:0x13bfff,emissiveIntensity:3.2,metalness:.2,roughness:.18});
  const blue=new THREE.MeshStandardMaterial({color:0x174e70,emissive:0x087ab2,emissiveIntensity:1.1,metalness:.6,roughness:.25});
  const robot=new THREE.Group();scene.add(robot);
- function rounded(parent,w,h,d,r,mat,x,y,z){const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,5,r),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+ function rounded(parent,w,h,d,r,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
  function sphere(parent,r,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
  function capsule(parent,r,len,mat,x,y,z){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);m.position.set(x,y,z);parent.add(m);return m}
  // torso and neck
