@@ -68,11 +68,11 @@ h1{font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-3px;margin:25
 .profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.profile{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--line);border-radius:15px;background:rgba(17,26,43,.72);transition:.2s}.profile:hover{border-color:rgba(109,224,255,.35);transform:translateY(-3px)}.profile .iconbox{margin:0;flex:none}.profile strong{display:block;font-size:13px}.profile small{display:block;color:var(--muted);font-size:10px}
 .footer{padding:28px 0;border-top:1px solid var(--line);color:#71809a;font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:15px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.show{opacity:1;transform:none}
-#nexus-bot{position:fixed;right:20px;bottom:18px;width:112px;height:128px;z-index:25;pointer-events:none;filter:drop-shadow(0 12px 24px rgba(53,158,255,.2))}
+#nexus-bot{position:fixed;right:12px;bottom:8px;width:126px;height:178px;z-index:25;background:transparent;--poster-color:transparent;pointer-events:auto;filter:drop-shadow(0 12px 20px rgba(53,158,255,.22));animation:robotFloat 4s ease-in-out infinite} .bot-label{position:fixed;right:24px;bottom:178px;z-index:25;padding:7px 10px;border:1px solid rgba(109,224,255,.22);border-radius:9px;background:rgba(10,17,31,.9);color:#a9eaff;font-size:9px;letter-spacing:1px;font-weight:800;pointer-events:none;box-shadow:0 8px 24px #0005} @keyframes robotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .bot-label{position:fixed;right:25px;bottom:145px;z-index:25;padding:7px 10px;border:1px solid rgba(109,224,255,.2);border-radius:9px;background:rgba(10,17,31,.88);color:#a9eaff;font-size:9px;letter-spacing:1px;font-weight:800;pointer-events:none;animation:labelFloat 3s ease-in-out infinite}
 @keyframes labelFloat{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media(max-width:820px){.hero-layout{grid-template-columns:1fr}.hero{padding:80px 0 50px;min-height:auto}.hero-art{height:300px;grid-row:1}.hero-copy{text-align:center}.lead{margin:auto}.hero-actions,.hero-meta{justify-content:center}.hero-art .hero-orbit{width:250px;height:250px}.chip-a{right:12%}.chip-b{left:10%}.cards{grid-template-columns:repeat(2,1fr)}.about-panel{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.wrap{width:min(calc(100% - 30px),var(--max))}.nav-inner{height:66px}.menu-btn{display:block}.navlinks{display:none;position:absolute;top:65px;left:0;right:0;padding:15px 22px 20px;background:rgba(8,11,22,.97);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:12px 4px}.nav-cta{margin-top:8px;text-align:center}.hero{padding:45px 0 35px}.hero-art{height:250px}.hero-orbit{width:210px!important;height:210px!important}.chip-a{top:12px;right:0}.chip-b{bottom:24px;left:0}.chip-c{bottom:5px;right:0}h1{font-size:44px;letter-spacing:-2px}.lead{font-size:14px}.hero-meta{gap:12px;flex-wrap:wrap;font-size:9px}.section{padding:65px 0}.about-panel{padding:20px}.cards{grid-template-columns:1fr}.gallery-top{display:block}.photo-grid{gap:10px}.photo-caption{padding:11px}.photo-caption h3{font-size:12px}.photo-caption p{font-size:10px}.profile-grid{grid-template-columns:1fr}.footer-inner{display:block;text-align:center}.footer-inner span{display:block;margin-top:5px}#nexus-bot{width:84px;height:100px;right:8px;bottom:8px}.bot-label{right:12px;bottom:108px}}
+@media(max-width:600px){.wrap{width:min(calc(100% - 30px),var(--max))}.nav-inner{height:66px}.menu-btn{display:block}.navlinks{display:none;position:absolute;top:65px;left:0;right:0;padding:15px 22px 20px;background:rgba(8,11,22,.97);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:12px 4px}.nav-cta{margin-top:8px;text-align:center}.hero{padding:45px 0 35px}.hero-art{height:250px}.hero-orbit{width:210px!important;height:210px!important}.chip-a{top:12px;right:0}.chip-b{bottom:24px;left:0}.chip-c{bottom:5px;right:0}h1{font-size:44px;letter-spacing:-2px}.lead{font-size:14px}.hero-meta{gap:12px;flex-wrap:wrap;font-size:9px}.section{padding:65px 0}.about-panel{padding:20px}.cards{grid-template-columns:1fr}.gallery-top{display:block}.photo-grid{gap:10px}.photo-caption{padding:11px}.photo-caption h3{font-size:12px}.photo-caption p{font-size:10px}.profile-grid{grid-template-columns:1fr}.footer-inner{display:block;text-align:center}.footer-inner span{display:block;margin-top:5px}#nexus-bot{width:98px;height:142px;right:4px;bottom:3px}.bot-label{right:12px;bottom:140px}}
 </style>
 </head>
 <body>
@@ -124,7 +124,7 @@ h1{font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-3px;margin:25
 </div></div></section>
 </main>
 <footer class="footer"><div class="wrap footer-inner"><span>© 2026 Muhamad Andika Wahyudi</span><span>NEXUS LABS AI · Built with curiosity.</span></div></footer>
-<div class="bot-label">NEXUS AI</div><canvas id="nexus-bot" aria-label="Robot 3D NEXUS"></canvas>
+<div class="bot-label">NEXUS AI</div><model-viewer id="nexus-bot" src="https://cdn.mint.gg/owned-artifacts/63e62d0da27b176f58b1109f40fc40e15951ad3ae64d72e1b3e424ec3969bb22" alt="Robot humanoid 3D NEXUS" loading="lazy" reveal="auto" auto-rotate auto-rotate-delay="0" rotation-per-second="22deg" camera-controls disable-zoom interaction-prompt="none" camera-target="0m 0.95m 0m" camera-orbit="0deg 78deg 2.8m" field-of-view="28deg" shadow-intensity="0.8" exposure="1.15" environment-image="neutral"></model-viewer>
 <script>
 lucide.createIcons();
 const menuBtn=document.getElementById('menuBtn'),navLinks=document.getElementById('navLinks');
@@ -133,45 +133,5 @@ navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLink
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const canvas=document.getElementById('nexus-bot');
-try{
-const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,canvas.clientWidth/canvas.clientHeight,.1,100);
-camera.position.set(0,1.1,6.6);
-scene.add(new THREE.HemisphereLight(0xc9efff,0x20213d,2.2));
-const key=new THREE.DirectionalLight(0x8deaff,3);key.position.set(3,4,5);scene.add(key);
-const rim=new THREE.PointLight(0x8d72ff,18,8);rim.position.set(-3,2,2);scene.add(rim);
-const bot=new THREE.Group();scene.add(bot);
-const mat=(color,metal=0,rough=.35,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,emissive,emissiveIntensity:.55});
-const shell=mat(0x9eacc5,.72,.26),dark=mat(0x17243b,.65,.3),glow=mat(0x42dfff,.35,.2,0x1688b5),purple=mat(0x8874ff,.5,.25,0x3520a0);
-function box(parent,w,h,d,m,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);return o}
-function sphere(parent,r,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o}
-const torso=new THREE.Group();bot.add(torso);
-box(torso,.92,.9,.48,dark,0,.0,0);box(torso,.72,.64,.12,shell,0,.02,.27);
-box(torso,.35,.13,.035,glow,0,.08,.345);
-sphere(torso,.09,purple,0,-.22,.35);
-const head=new THREE.Group();head.position.y=.77;bot.add(head);
-box(head,1.05,.76,.72,shell,0,0,0);
-box(head,.9,.56,.09,dark,0,-.015,.37);
-box(head,.66,.29,.035,glow,0,-.01,.43);
-sphere(head,.07,mat(0xeaffff,.1,.1,0x75dfff),-.2,-.01,.46,.8,1,1);
-sphere(head,.07,mat(0xeaffff,.1,.1,0x75dfff),.2,-.01,.46,.8,1,1);
-box(head,.26,.035,.035,purple,0,-.22,.44);
-const antenna=new THREE.Group();antenna.position.set(0,.42,0);head.add(antenna);
-const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.25,12),shell);stem.position.y=.12;antenna.add(stem);sphere(antenna,.07,glow,0,.27,0);
-const arms=[];
-for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.53,.28,0);torso.add(pivot);box(pivot,.22,.52,.25,shell,0,-.2,0,0,0,side*.12);sphere(pivot,.14,dark,0,-.48,0);box(pivot,.2,.24,.2,glow,0,-.61,.02);arms.push(pivot)}
-for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.24,-.5,0);torso.add(leg);box(leg,.25,.5,.28,shell,0,-.22,0);box(leg,.34,.16,.48,dark,0,-.51,.1);box(leg,.19,.035,.025,glow,0,-.5,.34)}
-const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.012,8,80),new THREE.MeshBasicMaterial({color:0x4edcff,transparent:true,opacity:.35}));ring.rotation.x=Math.PI/2.2;ring.position.y=-.85;bot.add(ring);
-bot.scale.setScalar(.9);let tick=0;
-function animate(){requestAnimationFrame(animate);tick+=.018;bot.position.y=Math.sin(tick*1.2)*.09;bot.rotation.y=Math.sin(tick*.55)*.23;head.rotation.y=Math.sin(tick*.8)*.12;head.rotation.x=Math.sin(tick*.6)*.035;arms[0].rotation.z=Math.sin(tick*1.1)*.12-.08;arms[1].rotation.z=-Math.sin(tick*1.1)*.12+.08;ring.rotation.z=tick*.15;renderer.render(scene,camera)}
-animate();
-const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
-new ResizeObserver(resize).observe(canvas);
-}catch(e){canvas.style.display='none';document.querySelector('.bot-label').style.display='none';console.warn('3D bot unavailable',e)}
-</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js" integrity="sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p" crossorigin="anonymous"></script>
 </body></html>
