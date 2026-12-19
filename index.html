@@ -145,6 +145,15 @@ h1{font-size:clamp(42px,6vw,72px);line-height:1.04;letter-spacing:-3px;margin:25
 @media(max-width:600px){.hero-art{height:390px}.nexus-wall{height:80px}.nexus-interact{bottom:91px;font-size:8px}.nexus-bot-status{top:5px;right:5px;font-size:8px;padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){.nexus-interact{transition:none}}
 
+
+/* NEXUS procedural cinematic robot: stable canvas stage */
+.hero-art{isolation:isolate;overflow:visible}
+.nexus-peek{overflow:hidden}
+#nexusCanvas{z-index:1}
+.nexus-wall{z-index:5}
+.nexus-interact{z-index:8}
+@media(max-width:600px){.hero-art{height:370px}#nexusCanvas{width:100%;height:100%}}
+
 </style>
 </head>
 <body>
@@ -205,57 +214,178 @@ navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLink
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js" integrity="sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p" crossorigin="anonymous"></script>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
-const canvas=document.getElementById('nexusCanvas'),stage=document.getElementById('nexusStage');
+
+const canvas=document.getElementById('nexusCanvas');
+const stage=document.getElementById('nexusStage');
+const status=document.getElementById('nexusStatus');
+
 if(canvas&&stage){
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.25,6.4);
- scene.add(new THREE.HemisphereLight(0xbadfff,0x111827,2.1));
- const key=new THREE.DirectionalLight(0xeaf5ff,3.2);key.position.set(-3,5,5);scene.add(key);
- const rim=new THREE.PointLight(0x19bfff,35,9);rim.position.set(2,2.8,-2);scene.add(rim);
- const fill=new THREE.PointLight(0x777bff,16,8);fill.position.set(-3,1,3);scene.add(fill);
- const root=new THREE.Group();scene.add(root);
- const status=document.getElementById('nexusStatus');let robot=null,head=null,arm=null,forearm=null,hand=null,mouth=null;
- let wavingUntil=0,lookX=0,lookY=0,targetX=0,targetY=0,blinkAt=0,blinkStart=-5;
- const loader=new GLTFLoader();
- loader.load('https://raw.githubusercontent.com/thefstack/nextjs-3d-portfolio/main/public/genkub_greeting_robot.glb',g=>{
-  robot=g.scene;robot.rotation.y=-Math.PI/2;robot.scale.setScalar(1.42);robot.position.set(0,-1.53,0);root.add(robot);
-  const find=n=>{let out=null;robot.traverse(o=>{if(o.name===n)out=o});return out};
-  head=find('Head')||find('HEAD');arm=find('ARM_R');forearm=find('Forearm_R');hand=find('HAND_R');mouth=find('Mouth');
-  robot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.metalness=Math.max(o.material.metalness||0,.62);o.material.roughness=Math.min(o.material.roughness||.45,.3);o.material.envMapIntensity=1.4;if(o.name.includes('Eye')||o.name==='Mouth'){o.material.color.set(0x65cfff);o.material.emissive=new THREE.Color(0x168dff);o.material.emissiveIntensity=1.5}}}});
-  if(status)status.textContent='NEXUS AI · ONLINE';
- },undefined,e=>{console.error('NEXUS GLB load failed',e);if(status)status.textContent='3D MODEL UNAVAILABLE'});
- function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix()}
- new ResizeObserver(resize).observe(stage);resize();
- canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*.55;targetY=((e.clientY-r.top)/r.height-.35)*.3});
- canvas.addEventListener('pointerleave',()=>{targetX=0;targetY=0});
- function greet(){wavingUntil=performance.now()+1800;if(status)status.textContent='HELLO, HUMAN';setTimeout(()=>{if(status)status.textContent='NEXUS AI · ONLINE'},2200)}
- document.getElementById('nexusInteract')?.addEventListener('click',greet);canvas.addEventListener('click',greet);
- const clock=new THREE.Clock();
- function animate(now){requestAnimationFrame(animate);const t=clock.getElapsedTime();
-  if(robot){lookX+=(targetX-lookX)*.045;lookY+=(targetY-lookY)*.045;robot.position.y=-1.53+Math.sin(t*1.5)*.035;robot.rotation.y=-Math.PI/2+lookX*.35;
-   if(head){head.rotation.y=lookX*.55;head.rotation.x=-lookY*.25+Math.sin(t*.8)*.025}
-   if(arm){arm.rotation.z=-.12+Math.sin(t*.9)*.025;if(now<wavingUntil)arm.rotation.z=-.8+Math.sin(t*11)*.18}
-   if(forearm&&now<wavingUntil)forearm.rotation.x=Math.sin(t*11)*.28;
-   if(hand&&now<wavingUntil)hand.rotation.z=Math.sin(t*11)*.2;
-   if(now-blinkStart>3000+Math.sin(t*.3)*700){blinkStart=now;if(head){const eyes=[];head.traverse(o=>{if(o.name.toLowerCase().includes('eye'))eyes.push(o)});eyes.forEach(o=>{const old=o.scale.y;o.scale.y=.08;setTimeout(()=>o.scale.y=old,130)})}}
+  try{
+    const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.18;
+    renderer.setClearColor(0x000000,0);
+
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(34,1,.1,100);
+    camera.position.set(0,1.55,7.3);
+    camera.lookAt(0,1.45,0);
+
+    scene.add(new THREE.HemisphereLight(0xb9dfff,0x101725,2.15));
+    const key=new THREE.DirectionalLight(0xf1f7ff,3.3);key.position.set(-3.8,5,5);scene.add(key);
+    const rim=new THREE.PointLight(0x16bfff,42,9);rim.position.set(2.5,2.8,-2);scene.add(rim);
+    const fill=new THREE.PointLight(0x747dff,20,8);fill.position.set(-3,1.5,3);scene.add(fill);
+    const front=new THREE.PointLight(0x9bdfff,12,7);front.position.set(0,2.4,5);scene.add(front);
+
+    const robot=new THREE.Group();scene.add(robot);
+    const mat=(color,metalness=.8,roughness=.28,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
+    const armor=mat(0x53647b,.88,.24), armorLight=mat(0xa9bbcf,.82,.22), dark=mat(0x111b2a,.72,.32), black=mat(0x050b14,.45,.2), joint=mat(0x26364b,.9,.3), cyan=mat(0x3bdcff,.45,.16,0x08bfff,2.4), cyanDim=mat(0x147b9d,.55,.25,0x087ca8,1.3), trim=mat(0x8299b4,.85,.22), gold=mat(0x9bb9d1,.75,.25);
+
+    const sphere=(parent,m,pos,scale,geo)=>{const o=new THREE.Mesh(geo||new THREE.SphereGeometry(1,32,24),m);o.position.set(...pos);o.scale.set(...scale);parent.add(o);o.castShadow=true;return o};
+    const box=(parent,m,pos,scale,r=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...scale),m);o.position.set(...pos);parent.add(o);o.castShadow=true;return o};
+    const cyl=(parent,m,pos,r1,r2,h,rot=[0,0,0],seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(...pos);o.rotation.set(...rot);parent.add(o);o.castShadow=true;return o};
+    const torus=(parent,m,pos,major,minor,rot=[0,0,0])=>{const o=new THREE.Mesh(new THREE.TorusGeometry(major,minor,10,40),m);o.position.set(...pos);o.rotation.set(...rot);parent.add(o);return o};
+    const capsule=(parent,m,pos,r,len,rot=[0,0,0])=>{const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),m);o.position.set(...pos);o.rotation.set(...rot);parent.add(o);o.castShadow=true;return o};
+
+    // Chest and shoulder chassis
+    const torso=new THREE.Group();torso.position.set(0,1.12,0);robot.add(torso);
+    sphere(torso,dark,[0,0,0],[.93,.72,.43]);
+    sphere(torso,armor,[0,.12,.02],[.9,.66,.43]);
+    sphere(torso,armorLight,[0,.47,.05],[.73,.18,.37]);
+    sphere(torso,dark,[0,.35,.405],[.56,.38,.12]);
+    sphere(torso,black,[0,.35,.49],[.45,.29,.055]);
+    sphere(torso,cyan,[0,.36,.55],[.095,.095,.035]);
+    // Layered chest plates and illuminated seams
+    for(const s of [-1,1]){
+      const plate=sphere(torso,armorLight,[s*.48,.08,.36],[.36,.39,.13]);plate.rotation.z=s*-.22;
+      const inset=sphere(torso,dark,[s*.49,.08,.475],[.24,.25,.035]);inset.rotation.z=s*-.22;
+      for(let i=0;i<3;i++)box(torso,trim,[s*(.47+i*.025),-.02-i*.085,.51],[.19,.018,.018]);
+      sphere(torso,cyanDim,[s*.72,.48,.22],[.07,.07,.035]);
+      cyl(torso,joint,[s*.78,-.22,.02],.19,.2,.17,[0,0,Math.PI/2]);
+    }
+    // Collar and neck bearings
+    cyl(torso,joint,[0,.73,0],.29,.32,.22);
+    torus(torso,trim,[0,.82,0],.24,.035);
+    cyl(torso,dark,[0,.94,0],.2,.22,.2);
+
+    // Helmet: layered titanium shell, dark face shield, cyan optics
+    const head=new THREE.Group();head.position.set(0,2.47,.02);robot.add(head);
+    sphere(head,dark,[0,0,0],[.69,.72,.55]);
+    sphere(head,armor,[0,.08,0],[.68,.69,.55]);
+    sphere(head,armorLight,[0,.52,-.015],[.52,.2,.46]);
+    sphere(head,black,[0,.04,.465],[.565,.34,.105]);
+    sphere(head,dark,[0,-.29,.42],[.48,.19,.16]);
+    // visor frame, side temple plates and chin armor
+    torus(head,trim,[0,.04,.47],.51,.035,[0,0,0]);
+    for(const s of [-1,1]){
+      sphere(head,armorLight,[s*.61,.03,.04],[.14,.3,.32]);
+      sphere(head,dark,[s*.66,.04,.18],[.07,.19,.19]);
+      sphere(head,cyanDim,[s*.68,.04,.31],[.035,.11,.07]);
+      sphere(head,armorLight,[s*.23,-.29,.49],[.19,.12,.1]);
+      // paired eye lenses with inner luminous iris
+      const eye=sphere(head,cyan,[s*.235,.07,.56],[.15,.105,.045]);
+      sphere(head,black,[s*.235,.07,.595],[.055,.075,.018]);
+      sphere(head,armorLight,[s*.235,.165,.55],[.17,.035,.035]);
+    }
+    sphere(head,cyanDim,[0,-.25,.57],[.12,.025,.025]);
+    // helmet crown panel and mechanical fasteners
+    sphere(head,armorLight,[0,.66,.06],[.28,.075,.34]);
+    for(const s of [-1,1])for(let i=0;i<2;i++)sphere(head,gold,[s*.52,.32-i*.16,.29],[.035,.035,.025]);
+    const headLight=sphere(head,cyanDim,[0,.76,.04],[.09,.025,.035]);
+
+    // Articulated arms, forearms and five-finger hands resting on the wall
+    const arms=[];
+    function makeArm(side){
+      const pivot=new THREE.Group();pivot.position.set(side*.86,1.63,.02);robot.add(pivot);arms.push({pivot,side});
+      sphere(pivot,armorLight,[0,0,0],[.34,.31,.34]);
+      torus(pivot,trim,[0,0,.02],.25,.045,[Math.PI/2,0,0]);
+      const upper=capsule(pivot,armor,[side*.07,-.34,0],.205,.42,[0,0,side*-.13]);
+      sphere(pivot,joint,[side*.13,-.68,.02],[.22,.22,.22]);
+      torus(pivot,trim,[side*.13,-.68,.12],.17,.025,[Math.PI/2,0,0]);
+      const fore=capsule(pivot,armorLight,[side*.14,-.94,.04],.19,.42,[0,0,side*.04]);
+      sphere(pivot,dark,[side*.14,-1.18,.08],[.16,.13,.18]);
+      torus(pivot,trim,[side*.14,-1.2,.1],.14,.025,[Math.PI/2,0,0]);
+      const palm=new THREE.Group();palm.position.set(side*.14,-1.31,.13);pivot.add(palm);
+      sphere(palm,armorLight,[0,0,0],[.22,.16,.13]);
+      sphere(palm,dark,[0,-.035,.105],[.15,.09,.035]);
+      // Four segmented fingers curl over the front edge
+      for(let i=0;i<4;i++){
+        const x=(i-1.5)*.095;
+        capsule(palm,armorLight,[x,-.15,.09],.045,.12,[.28,0,(i-1.5)*-.035]);
+        sphere(palm,joint,[x,-.235,.12],[.052,.052,.052]);
+        capsule(palm,armor,[x,-.30,.16],.039,.075,[.62,0,0]);
+        sphere(palm,trim,[x,-.355,.19],[.035,.025,.026]);
+      }
+      // Opposing thumb
+      capsule(palm,armorLight,[side*-.22,-.045,.1],.06,.16,[0,0,side*-.9]);
+      sphere(palm,joint,[side*-.28,-.13,.16],[.055,.055,.055]);
+      return {pivot,palm};
+    }
+    const leftHand=makeArm(-1),rightHand=makeArm(1);
+
+    // Small mechanical details: shoulder vents, rivets and side housings
+    for(const s of [-1,1]){
+      sphere(robot,armorLight,[s*.91,1.69,-.02],[.31,.3,.34]);
+      sphere(robot,dark,[s*.98,1.7,.25],[.18,.17,.1]);
+      for(let i=0;i<3;i++)box(robot,trim,[s*(.94+i*.045),1.69-i*.07,.345],[.12,.018,.018]);
+      sphere(robot,cyanDim,[s*.92,1.89,.24],[.045,.045,.025]);
+    }
+
+    // Keep a readable framing on narrow and wide screens
+    function resize(){
+      const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+      renderer.setSize(w,h,false);camera.aspect=w/h;
+      camera.fov=w<500?39:34;camera.updateProjectionMatrix();
+    }
+    const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+    let targetX=0,targetY=0,lookX=0,lookY=0,waveUntil=0;
+    canvas.addEventListener('pointermove',e=>{
+      const r=canvas.getBoundingClientRect();
+      targetX=((e.clientX-r.left)/r.width-.5)*.48;
+      targetY=((e.clientY-r.top)/r.height-.5)*.24;
+    });
+    canvas.addEventListener('pointerleave',()=>{targetX=0;targetY=0});
+    function greet(){
+      waveUntil=performance.now()+1900;
+      if(status)status.textContent='HELLO, HUMAN';
+      setTimeout(()=>{if(status)status.textContent='NEXUS AI · ONLINE'},2100);
+    }
+    document.getElementById('nexusInteract')?.addEventListener('click',greet);
+    canvas.addEventListener('click',greet);
+    if(status)status.textContent='NEXUS AI · ONLINE';
+
+    const clock=new THREE.Clock();
+    function animate(now){
+      requestAnimationFrame(animate);
+      const t=clock.getElapsedTime();
+      lookX+=(targetX-lookX)*.055;lookY+=(targetY-lookY)*.055;
+      head.rotation.y=lookX;head.rotation.x=-lookY+Math.sin(t*.7)*.018;
+      robot.position.y=Math.sin(t*1.35)*.025;
+      torso.rotation.z=Math.sin(t*.65)*.012;
+      leftHand.palm.rotation.x=Math.sin(t*1.4)*.035;
+      rightHand.palm.rotation.x=Math.sin(t*1.4+.6)*.035;
+      if(now<waveUntil){
+        rightHand.pivot.rotation.z=-.62+Math.sin(t*12)*.16;
+        rightHand.palm.rotation.x=Math.sin(t*12)*.2;
+      }else{
+        rightHand.pivot.rotation.z+=(0-rightHand.pivot.rotation.z)*.12;
+      }
+      const blink=(Math.sin(t*1.17)+Math.sin(t*.39+1.7))>1.72;
+      head.children.forEach(o=>{
+        if(o.isMesh&&o.material===cyan&&o.scale.x<.2)o.scale.y=blink?.018:.105;
+      });
+      renderer.render(scene,camera);
+    }
+    requestAnimationFrame(animate);
+  }catch(err){
+    console.error('NEXUS 3D initialization failed:',err);
+    if(status)status.textContent='3D ENGINE ERROR';
   }
-  renderer.render(scene,camera)
- }
- requestAnimationFrame(animate);
 }
 </script>
 </body></html>
