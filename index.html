@@ -335,6 +335,44 @@
       border:1px solid rgba(139,92,246,.22);
       font-size:10px;font-weight:750;letter-spacing:.5px;
     }
+    .photo-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+    }
+    .photo-card{
+      overflow:hidden;border:1px solid var(--border);
+      border-radius:18px;background:var(--panel);
+      transition:.25s ease;
+    }
+    .photo-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(139,92,246,.38);
+      box-shadow:0 20px 50px rgba(0,0,0,.22);
+    }
+    .photo-frame{
+      position:relative;aspect-ratio:4/5;
+      background:linear-gradient(145deg,#151a2b,#0b1020);
+      overflow:hidden;
+    }
+    .photo-frame img{
+      width:100%;height:100%;display:block;
+      object-fit:cover;transition:transform .35s ease;
+    }
+    .photo-card:hover img{transform:scale(1.035)}
+    .photo-fallback{
+      position:absolute;inset:0;display:grid;place-items:center;
+      padding:20px;text-align:center;color:var(--muted);
+      font-size:12px;
+    }
+    .photo-caption{padding:15px 16px 17px}
+    .photo-caption h3{font-size:14px;margin-bottom:4px}
+    .photo-caption p{font-size:12px;color:var(--muted);line-height:1.6}
+    .photo-tag{
+      display:inline-block;margin-top:10px;
+      color:#cbbcff;font-size:9px;font-weight:800;
+      letter-spacing:1px;text-transform:uppercase;
+    }
 
     .privacy{
       max-width:700px;
@@ -362,6 +400,10 @@
       .grid{grid-template-columns:1fr}
       .links{grid-template-columns:1fr}
       .gallery-grid{grid-template-columns:1fr}
+      .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .photo-caption{padding:12px}
+      .photo-caption h3{font-size:12px}
+      .photo-caption p{font-size:11px}
       .section{padding:65px 0}
       .about-card p{font-size:15px;line-height:1.8}
     }
@@ -488,33 +530,126 @@
           <p class="gallery-intro">Dokumentasi perjalanan, pencapaian, eksperimen, dan proses pengembangan karya. Galeri ini akan menampilkan arsip foto pilihan secara bertahap.</p>
         </div>
 
-        <div class="gallery-grid">
-          <article class="gallery-card">
-            <div>
-              <div class="gallery-symbol">🏆</div>
-              <h3>Prestasi & Sertifikat</h3>
-              <p>Dokumentasi pencapaian, penghargaan, pelatihan, dan sertifikat.</p>
+        <div class="photo-grid">
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/01.jpg" alt="Ruang Kerja & Teknologi" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 01.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
             </div>
-            <span class="gallery-status">DOKUMENTASI MENYUSUL</span>
-          </article>
+            <figcaption class="photo-caption">
+              <h3>Ruang Kerja & Teknologi</h3>
+              <p>Dokumentasi lingkungan kerja dan aktivitas teknologi.</p>
+              <span class="photo-tag">Behind the scenes</span>
+            </figcaption>
+          </figure>
 
-          <article class="gallery-card">
-            <div>
-              <div class="gallery-symbol">💻</div>
-              <h3>Project & Karya</h3>
-              <p>Hasil pengembangan aplikasi, eksperimen AI, software, dan proyek teknologi.</p>
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/02.jpg" alt="Sertifikat Profesi" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 02.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
             </div>
-            <span class="gallery-status">DOKUMENTASI MENYUSUL</span>
-          </article>
+            <figcaption class="photo-caption">
+              <h3>Sertifikat Profesi</h3>
+              <p>Dokumentasi sertifikat dan pencapaian profesional.</p>
+              <span class="photo-tag">Prestasi</span>
+            </figcaption>
+          </figure>
 
-          <article class="gallery-card">
-            <div>
-              <div class="gallery-symbol">📸</div>
-              <h3>Behind the Scenes</h3>
-              <p>Foto proses berkarya, aktivitas pengembangan, dan dokumentasi perjalanan.</p>
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/03.jpg" alt="Forum & Presentasi" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 03.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
             </div>
-            <span class="gallery-status">DOKUMENTASI MENYUSUL</span>
-          </article>
+            <figcaption class="photo-caption">
+              <h3>Forum & Presentasi</h3>
+              <p>Dokumentasi kegiatan berbagi dan presentasi.</p>
+              <span class="photo-tag">Aktivitas profesional</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/04.jpg" alt="Lingkungan Akademik" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 04.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>Lingkungan Akademik</h3>
+              <p>Dokumentasi kegiatan di lingkungan Universitas Pertahanan.</p>
+              <span class="photo-tag">Pendidikan</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/05.jpg" alt="Diskusi Profesional" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 05.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>Diskusi Profesional</h3>
+              <p>Dokumentasi sesi diskusi dan kegiatan profesional.</p>
+              <span class="photo-tag">Aktivitas profesional</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/06.jpg" alt="International Cyber Competition" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 06.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>International Cyber Competition</h3>
+              <p>Dokumentasi kompetisi siber dan penghargaan tim.</p>
+              <span class="photo-tag">Kompetisi</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/07.jpg" alt="Penghargaan & Apresiasi" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 07.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>Penghargaan & Apresiasi</h3>
+              <p>Dokumentasi momen penerimaan penghargaan.</p>
+              <span class="photo-tag">Prestasi</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/08.jpg" alt="Tim & Kolaborasi" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 08.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>Tim & Kolaborasi</h3>
+              <p>Dokumentasi kebersamaan dan kolaborasi tim.</p>
+              <span class="photo-tag">Kolaborasi</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/09.jpg" alt="Perjalanan Akademik" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 09.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>Perjalanan Akademik</h3>
+              <p>Dokumentasi aktivitas di lingkungan kampus.</p>
+              <span class="photo-tag">Pendidikan</span>
+            </figcaption>
+          </figure>
+
+          <figure class="photo-card">
+            <div class="photo-frame">
+              <img src="gallery/10.jpg" alt="Koleksi Penghargaan" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+              <div class="photo-fallback" style="display:none">Foto 10.jpg belum diunggah ke folder <strong>gallery</strong>.</div>
+            </div>
+            <figcaption class="photo-caption">
+              <h3>Koleksi Penghargaan</h3>
+              <p>Dokumentasi medali, trofi, dan perjalanan pencapaian.</p>
+              <span class="photo-tag">Prestasi</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
