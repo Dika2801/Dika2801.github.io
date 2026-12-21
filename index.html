@@ -80,158 +80,105 @@ sections.forEach(s=>activeObserver.observe(s));
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 const canvas=document.getElementById('robotCanvas'),stage=document.getElementById('robotStage');
 if(canvas&&stage){
-try{
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.18;
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(30,1,.1,100);
- camera.position.set(0,2.45,8.7);camera.lookAt(0,2.35,0);
- scene.add(new THREE.HemisphereLight(0xe9f0f6,0x171b20,2.25));
- const key=new THREE.DirectionalLight(0xffffff,4.0);key.position.set(-4,7,6);scene.add(key);
- const fill=new THREE.DirectionalLight(0x9ba9b5,2.2);fill.position.set(5,3,4);scene.add(fill);
- const rim=new THREE.PointLight(0xff6b25,26,9);rim.position.set(-2.4,3.5,-2);scene.add(rim);
- const warm=new THREE.PointLight(0xff762b,8,5);warm.position.set(1,2.5,3);scene.add(warm);
- const mat=(color,metalness=.82,roughness=.27,emissive=0,emissiveIntensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity});
- const ceramic=mat(0xe7e9e9,.72,.24),ceramicShade=mat(0xc3c9cc,.84,.25),edge=mat(0x858e93,.9,.24),black=mat(0x090d10,.68,.22),inner=mat(0x20272b,.88,.3),joint=mat(0x414a50,.92,.28),rubber=mat(0x111619,.18,.65),glow=mat(0xff6a20,.48,.2,0xff4b12,3.4),glowSoft=mat(0xb94c1b,.65,.27,0xff4b12,1.6),bolt=mat(0x555f65,.92,.2);
- const robot=new THREE.Group();scene.add(robot);
- // Face the robot slightly to the viewer's right, as in the reference product render.
- robot.rotation.y=.28;
- const headRig=new THREE.Group();headRig.position.set(.03,3.02,.03);robot.add(headRig);
- const torsoRig=new THREE.Group();torsoRig.position.set(0,1.45,0);robot.add(torsoRig);
- const shape=(points)=>{const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);s.closePath();return s};
- function plate(parent,material,points,depth,pos=[0,0,0],bevel=.055){
-  const g=new THREE.ExtrudeGeometry(shape(points),{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:bevel,bevelThickness:bevel*.7,curveSegments:8});
-  g.computeVertexNormals();const m=new THREE.Mesh(g,material);m.position.set(...pos);parent.add(m);return m;
- }
- function ell(parent,material,pos,scale,rot=[0,0,0],segments=32){
-  const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,24),material);m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);parent.add(m);return m;
- }
- function box(parent,material,pos,size,rot=[0,0,0]){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.position.set(...pos);m.rotation.set(...rot);parent.add(m);return m;
- }
- function cylinder(parent,material,pos,r1,r2,length,rot=[0,0,0],segments=32){
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,length,segments),material);m.position.set(...pos);m.rotation.set(...rot);parent.add(m);return m;
- }
- function ring(parent,material,pos,r,t,rot=[0,0,0]){
-  const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,48),material);m.position.set(...pos);m.rotation.set(...rot);parent.add(m);return m;
- }
- function boltAt(parent,x,y,z,r=.025){ell(parent,bolt,[x,y,z],[r,r,r],[],12)}
- // Torso: dark mechanical chassis beneath overlapping white ceramic armor.
- ell(torsoRig,inner,[0,.06,0],[.91,.88,.46]);
- ell(torsoRig,black,[0,.4,.02],[.62,.55,.42]);
- cylinder(torsoRig,joint,[0,.88,0],.27,.31,.35);
- ring(torsoRig,edge,[0,.95,0],.245,.045);
- // Neck pistons and layered collar.
- for(const s of [-1,1]){
-  cylinder(torsoRig,joint,[s*.22,1.05,.02],.075,.085,.48,[0,0,s*.13]);
-  cylinder(torsoRig,edge,[s*.22,1.08,.13],.035,.035,.34,[0,0,s*.13]);
-  ell(torsoRig,glowSoft,[s*.31,.99,.17],[.045,.045,.035]);
- }
- plate(torsoRig,ceramic,[[-.66,.66],[-.52,.92],[.52,.92],[.66,.66],[.48,.48],[-.48,.48]],.24,[-0,0,-.05],.07);
- // Broad chest cuirass, split into two sculpted plates with a dark central seam.
- plate(torsoRig,ceramic,[[-.82,.48],[-.72,.03],[-.53,-.45],[-.1,-.57],[-.04,.18],[-.22,.52],[-.57,.63]],.28,[-.02,0,.31],.09);
- plate(torsoRig,ceramicShade,[[.82,.48],[.72,.03],[.53,-.45],[.1,-.57],[.04,.18],[.22,.52],[.57,.63]],.28,[-.02,0,.31],.09);
- plate(torsoRig,edge,[[-.1,.36],[0,.43],[.1,.36],[.08,-.36],[0,-.43],[-.08,-.36]],.12,[0,0,.57],.025);
- // Chest inset and restrained manufacturer markings.
- plate(torsoRig,inner,[[-.32,.12],[-.22,.34],[.22,.34],[.32,.12],[.25,-.17],[-.25,-.17]],.035,[0,0,.62],.025);
- box(torsoRig,glow,[0,-.02,.67],[.11,.025,.018]);
- for(const s of [-1,1]){
-  for(let i=0;i<3;i++)box(torsoRig,edge,[s*(.39+i*.045),.04-i*.13,.63],[.15,.018,.018],[0,0,s*-.15]);
-  boltAt(torsoRig,s*.59,.36,.65,.028);boltAt(torsoRig,s*.48,-.3,.64,.022);
-  // Exposed shoulder joint under the large shoulder shell.
-  ell(torsoRig,black,[s*.88,.48,.02],[.36,.39,.38]);
-  ell(torsoRig,joint,[s*.91,.49,.18],[.26,.29,.24]);
-  ring(torsoRig,edge,[s*.91,.49,.34],.225,.045,[Math.PI/2,0,0]);
-  ring(torsoRig,glowSoft,[s*.91,.49,.37],.15,.018,[Math.PI/2,0,0]);
-  // Angular pauldron, not a smooth ball: overlapping shoulder armor.
-  plate(torsoRig,ceramic, s<0?[[-1.28,.76],[-1.18,1.04],[-.82,1.13],[-.57,.9],[-.61,.49],[-.91,.26],[-1.24,.39]]:[[1.28,.76],[1.18,1.04],[.82,1.13],[.57,.9],[.61,.49],[.91,.26],[1.24,.39]],.32,[0,0,.28],.075);
-  plate(torsoRig,ceramicShade,s<0?[[-1.2,.76],[-1.12,.97],[-.85,1.01],[-.7,.86],[-.76,.69],[-1.12,.58]]:[[1.2,.76],[1.12,.97],[.85,1.01],[.7,.86],[.76,.69],[1.12,.58]],.045,[0,0,.62],.025);
-  boltAt(torsoRig,s*1.08,.81,.66,.028);
-  // Upper arm structure descends out of frame, mostly hidden behind shoulder shell.
-  cylinder(torsoRig,inner,[s*1.03,-.08,.02],.19,.22,.54,[0,0,s*.12]);
-  ell(torsoRig,ceramicShade,[s*1.04,-.36,.03],[.23,.3,.25],[0,0,s*.12]);
-  plate(torsoRig,ceramic,s<0?[[-1.2,-.22],[-1.12,-.58],[-.9,-.83],[-.76,-.55],[-.82,-.2]]:[[1.2,-.22],[1.12,-.58],[.9,-.83],[.76,-.55],[.82,-.2]],.2,[0,0,.23],.05);
- }
- // Rear silhouette and dark venting visible between armor plates.
- for(let i=0;i<5;i++){box(torsoRig,black,[-.18+i*.09,-.44,.52],[.035,.19,.025],[0,0,-.18]);}
- // Helmet shell: faceted, forward-projecting crown and cheek armor.
- ell(headRig,black,[0,0,0],[.64,.72,.53]);
- plate(headRig,ceramic,[[-.58,-.34],[-.62,.12],[-.48,.55],[-.12,.78],[.34,.7],[.61,.38],[.61,-.18],[.36,-.53],[-.18,-.61],[-.49,-.48]],.62,[-.02,0,-.22],.09);
- // Raised crown cap and rear shell seam.
- plate(headRig,ceramicShade,[[-.48,.46],[-.28,.72],[.1,.82],[.44,.68],[.58,.42],[.28,.48],[-.05,.56]],.16,[0,0,.31],.045);
- plate(headRig,edge,[[-.42,.52],[-.25,.7],[.08,.76],[.36,.64],[.45,.52],[.15,.59],[-.16,.59]],.035,[0,0,.49],.018);
- // Dark panoramic face visor, angled down and toward the front.
- plate(headRig,black,[[-.52,.2],[-.38,.42],[.04,.48],[.47,.34],[.54,.08],[.39,-.2],[-.1,-.28],[-.46,-.13]],.055,[0,0,.49],.035);
- plate(headRig,inner,[[-.42,.17],[-.3,.32],[.05,.36],[.38,.26],[.43,.08],[.28,-.09],[-.1,-.16],[-.37,-.06]],.025,[0,0,.56],.025);
- // One narrow amber optical slit, recessed into the visor.
- plate(headRig,glow,[[-.25,.14],[-.19,.19],[.23,.14],[.28,.08],[-.2,.035]],.018,[0,0,.595],.012);
- // Distinctive orange illuminated strip along the left helmet edge.
- plate(headRig,glow,[[-.56,-.31],[-.61,.08],[-.49,.46],[-.44,.4],[-.53,.06],[-.49,-.27]],.035,[-.015,0,.45],.018);
- // Side cheek plate with a small dark inset and fasteners.
- plate(headRig,ceramicShade,[[-.58,-.38],[-.43,-.53],[-.1,-.58],[.02,-.39],[-.15,-.18],[-.47,-.15]],.12,[0,0,.48],.045);
- plate(headRig,edge,[[-.43,-.39],[-.28,-.48],[-.13,-.43],[-.23,-.29],[-.4,-.27]],.025,[0,0,.61],.015);
- for(const y of [-.36,-.2,.35,.5])boltAt(headRig,-.49,y,.63,.022);
- // A visible side ear module and rear ventilation details.
- cylinder(headRig,joint,[-.65,-.03,.02],.19,.2,.15,[0,0,Math.PI/2]);
- ring(headRig,edge,[-.74,-.03,.02],.145,.035,[0,Math.PI/2,0]);
- ring(headRig,glowSoft,[-.75,-.03,.02],.09,.018,[0,Math.PI/2,0]);
- for(let i=0;i<4;i++)box(headRig,black,[.49,.22-i*.12,-.29],[.09,.035,.025],[0,0,-.2]);
- // Fine seams and small fasteners make the hard-surface armor read as manufactured.
- for(const s of [-1,1]){
-  boltAt(headRig,s*.38,.54,.53,.018);
-  box(headRig,edge,[s*.45,-.42,.45],[.1,.018,.025],[0,0,s*.22]);
- }
- // Lower neck is deliberately visible and mechanical, as in the reference.
- const neck=new THREE.Group();neck.position.set(0,2.43,0);robot.add(neck);
- cylinder(neck,black,[0,.06,0],.28,.32,.48);
- for(const s of [-1,1]){
-  cylinder(neck,joint,[s*.22,.08,.02],.065,.075,.42,[0,0,s*.14]);
-  cylinder(neck,edge,[s*.22,.08,.13],.025,.025,.34,[0,0,s*.14]);
-  ell(neck,glowSoft,[s*.25,-.12,.17],[.035,.055,.035]);
- }
- // Crop the model at mid torso like the product portrait in the supplied design.
- robot.scale.setScalar(1.03);
- const resize=()=>{
-  const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<500?34:30;
-  camera.position.set(w<500?0:.1,2.55,w<500?9.9:8.7);
-  camera.lookAt(.0,2.35,0);camera.updateProjectionMatrix();
- };
- const ro=new ResizeObserver(resize);ro.observe(stage);resize();
- // Idle is intentionally restrained: no waving, bobbing, or random limb movement.
- // Pointer movement gently changes head orientation; drag turns the whole model.
- let targetHeadY=0,targetHeadX=0,currentHeadY=0,currentHeadX=0,dragging=false,lastX=0,baseYaw=.28,targetYaw=.28,currentYaw=.28;
- canvas.addEventListener('pointermove',e=>{
-  const r=canvas.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
-  if(dragging){targetYaw=Math.max(-.12,Math.min(.72,targetYaw+(e.clientX-lastX)*.006));}
-  else{targetHeadY=(nx-.5)*.2;targetHeadX=(ny-.5)*-.09;}
-  lastX=e.clientX;
- });
- canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointerup',()=>{dragging=false});
- canvas.addEventListener('pointercancel',()=>{dragging=false});
- canvas.addEventListener('pointerleave',()=>{if(!dragging){targetHeadY=0;targetHeadX=0}});
- const clock=new THREE.Clock();
- function render(){
-  requestAnimationFrame(render);
-  const t=clock.getElapsedTime();
-  currentHeadY+=(targetHeadY-currentHeadY)*.035;
-  currentHeadX+=(targetHeadX-currentHeadX)*.035;
-  currentYaw+=(targetYaw-currentYaw)*.025;
-  headRig.rotation.y=currentHeadY+Math.sin(t*.32)*.012;
-  headRig.rotation.x=currentHeadX+Math.sin(t*.42)*.008;
-  robot.rotation.y=currentYaw;
-  // Tiny mechanical breathing in the chest armor, barely perceptible.
-  torsoRig.position.y=1.45+Math.sin(t*.8)*.008;
-  renderer.render(scene,camera);
- }
- render();
-}catch(error){console.error('NEXUS robot renderer:',error);canvas.setAttribute('aria-label','3D robot gagal dimuat');}
+ let renderer,frame=0,robot=null,active=false;
+ try{
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.16;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(31,1,.1,100);
+  camera.position.set(0,2.35,4.15);
+  const hemi=new THREE.HemisphereLight(0xeaf1f7,0x171b20,2.0);scene.add(hemi);
+  const key=new THREE.DirectionalLight(0xffffff,3.4);key.position.set(-3.5,5.5,5);scene.add(key);
+  const fill=new THREE.DirectionalLight(0x9ca9b4,1.7);fill.position.set(4,2.5,3);scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xff8744,2.2);rim.position.set(-2,3,-3);scene.add(rim);
+  const amber=new THREE.PointLight(0xff6a24,3.5,4.5);amber.position.set(-.45,2.55,1.25);scene.add(amber);
+  const stageGroup=new THREE.Group();scene.add(stageGroup);
+  const loader=new GLTFLoader();
+  const modelURL='https://cdn.mint.gg/owned-artifacts/6d95934f80385763c32abc7f0f762501e266f325425227fc09bed451c09376b1';
+  const status=stage.querySelector('.robot-hint');
+  if(status)status.textContent='LOADING NEXUS HUMANOID · 3D MODEL';
+  loader.load(modelURL,gltf=>{
+   robot=gltf.scene;
+   robot.traverse(obj=>{
+    if(obj.isMesh){
+     obj.castShadow=false;obj.receiveShadow=false;
+     const mats=Array.isArray(obj.material)?obj.material:[obj.material];
+     mats.forEach(m=>{
+      if(m&&m.isMeshStandardMaterial){
+       m.metalness=Math.max(m.metalness||0,.62);
+       m.roughness=Math.min(m.roughness||.32,.34);
+       m.envMapIntensity=1.25;
+       m.needsUpdate=true;
+      }
+     });
+    }
+   });
+   const bounds=new THREE.Box3().setFromObject(robot);
+   const size=bounds.getSize(new THREE.Vector3());
+   const center=bounds.getCenter(new THREE.Vector3());
+   const scale=1.68;
+   robot.scale.setScalar(scale);
+   robot.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+   // Crop to a premium bust portrait: helmet, shoulders and upper chest.
+   stageGroup.add(robot);
+   camera.position.set(.02,2.48,4.18);
+   camera.lookAt(0,2.28,0);
+   active=true;
+   if(status)status.textContent='MOVE POINTER · TAP TO INTERACT';
+  },xhr=>{
+   if(status&&xhr.total)status.textContent='LOADING 3D MODEL · '+Math.round(xhr.loaded/xhr.total*100)+'%';
+  },err=>{
+   console.error('NEXUS GLB load failed',err);
+   if(status)status.textContent='3D MODEL UNAVAILABLE · CHECK CONNECTION';
+  });
+  const resize=()=>{
+   const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+   renderer.setSize(w,h,false);camera.aspect=w/h;
+   camera.fov=w<500?35:31;
+   camera.position.z=w<500?4.8:4.18;
+   camera.lookAt(0,2.28,0);camera.updateProjectionMatrix();
+  };
+  const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+  let pointerX=0,pointerY=0,currentX=0,currentY=0,drag=false,lastX=0,rotation=0,targetRotation=0,pulseUntil=0;
+  canvas.addEventListener('pointermove',e=>{
+   const r=canvas.getBoundingClientRect();
+   pointerX=((e.clientX-r.left)/r.width-.5);
+   pointerY=((e.clientY-r.top)/r.height-.5);
+   if(drag)targetRotation=Math.max(-.48,Math.min(.48,targetRotation+(e.clientX-lastX)*.004));
+   lastX=e.clientX;
+  });
+  canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointerup',()=>drag=false);
+  canvas.addEventListener('pointercancel',()=>drag=false);
+  canvas.addEventListener('pointerleave',()=>{if(!drag){pointerX=0;pointerY=0}});
+  canvas.addEventListener('click',()=>{pulseUntil=performance.now()+1100;if(status)status.textContent='NEXUS ASSISTANT · ACTIVE'});
+  const clock=new THREE.Clock();
+  function animate(now){
+   frame=requestAnimationFrame(animate);
+   const t=clock.getElapsedTime();
+   currentX+=(pointerX-currentX)*.035;
+   currentY+=(pointerY-currentY)*.035;
+   rotation+=(targetRotation-rotation)*.025;
+   if(robot){
+    // Assistant-like attention: a small, damped turn toward the user.
+    robot.rotation.y=rotation+currentX*.16+Math.sin(t*.32)*.008;
+    robot.rotation.x=-currentY*.055+Math.sin(t*.48)*.004;
+    robot.position.y+=((Math.sin(t*.8)*.008+(now<pulseUntil?.018:0))-robot.position.y%1)*.0;
+    const pulse=now<pulseUntil?1+Math.sin(t*9)*.012:1;
+    robot.scale.setScalar(1.68*pulse);
+    amber.intensity=now<pulseUntil?6:3.5;
+   }
+   renderer.render(scene,camera);
+  }
+  animate(0);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame)}else if(active)animate(performance.now())});
+ }catch(error){console.error('NEXUS Three.js initialization failed',error);const status=stage.querySelector('.robot-hint');if(status)status.textContent='3D ENGINE FAILED TO START';}
 }
 </script>
 </body></html>
