@@ -97,7 +97,7 @@ if(canvas&&stage){
   const key=new THREE.DirectionalLight(0xffffff,3.4);key.position.set(-3.5,5.5,5);scene.add(key);
   const fill=new THREE.DirectionalLight(0x9ca9b4,1.7);fill.position.set(4,2.5,3);scene.add(fill);
   const rim=new THREE.DirectionalLight(0xff8744,2.2);rim.position.set(-2,3,-3);scene.add(rim);
-  const amber=new THREE.PointLight(0xff6a24,3.5,4.5);amber.position.set(-.45,2.55,1.25);scene.add(amber);
+  const amber=new THREE.PointLight(0xff6a24,3.5,4.5);amber.position.set(-.42,2.92,1.25);scene.add(amber);
   const stageGroup=new THREE.Group();scene.add(stageGroup);
   const loader=new GLTFLoader();
   const modelURL='https://cdn.mint.gg/owned-artifacts/6d95934f80385763c32abc7f0f762501e266f325425227fc09bed451c09376b1';
@@ -169,7 +169,7 @@ if(canvas&&stage){
     // Assistant-like attention: a small, damped turn toward the user.
     robot.rotation.y=rotation+currentX*.16+Math.sin(t*.32)*.008;
     robot.rotation.x=-currentY*.055+Math.sin(t*.48)*.004;
-    robot.position.y+=((Math.sin(t*.8)*.008+(now<pulseUntil?.018:0))-robot.position.y%1)*.0;
+    robot.position.y=Math.sin(t*.8)*.006;
     const pulse=now<pulseUntil?1+Math.sin(t*9)*.012:1;
     robot.scale.setScalar(1.68*pulse);
     amber.intensity=now<pulseUntil?6:3.5;
