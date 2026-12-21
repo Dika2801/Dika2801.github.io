@@ -38,13 +38,14 @@ h1{font:800 clamp(48px,6.1vw,82px)/.9 'Barlow Condensed',sans-serif;letter-spaci
 @media(max-width:700px){.wrap{width:calc(100% - 26px)}.nav-inner{height:66px}.menu-btn{display:block}.nav-cta{display:none}.navlinks{display:none;position:absolute;top:65px;left:0;right:0;padding:15px 22px;background:#25282a;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid var(--line)}.navlinks.open{display:flex}.navlinks a{padding:13px 0}.navlinks a.active:after{display:none}.hero{padding-top:14px}.frame{min-height:0}.hero-grid{display:flex;flex-direction:column;align-items:stretch;padding:34px 20px 155px;gap:12px}.hero-copy{text-align:center}.kicker{justify-content:center;font-size:9px}.kicker:before{width:25px}.hero-copy h1{font-size:61px;margin:17px 0 13px}.hero-sub{font-size:8px;letter-spacing:1.5px}.hero-copy p{font-size:12px;margin:auto;max-width:330px}.watch{justify-content:center;margin-top:18px}.play{width:49px;height:49px;font-size:17px}.watch span:last-child{font-size:9px}.robot-stage{order:2;height:340px;width:100%;margin-top:-2px}.features{order:3;grid-template-columns:repeat(2,1fr);gap:8px}.feature{grid-template-columns:47px 1fr;padding:8px;gap:9px;min-height:67px}.feature-thumb{width:47px;height:47px}.feature-thumb svg{width:35px;height:35px}.feature strong{font-size:9px}.series{top:20px;right:10px;font-size:8px}.series b{font-size:28px}.hero-bottom{left:18px;right:18px;min-height:112px;gap:10px;flex-wrap:wrap;align-content:center}.slide-index{font-size:15px}.progress{width:45px}.stat{min-width:0;padding-left:9px;flex:1}.stat b{font-size:10px}.stat small{font-size:7px;letter-spacing:.8px}.explore{font-size:8px;gap:4px}.explore i{font-size:19px}.section{padding:70px 0 10px}.about-panel{grid-template-columns:1fr;padding:19px;gap:15px}.cards{grid-template-columns:1fr 1fr;gap:9px}.card{padding:15px}.card h3{font-size:18px}.card p{font-size:11px}.photo-grid{grid-template-columns:repeat(2,1fr);gap:9px}.photo-caption{padding:10px}.profile-grid{grid-template-columns:1fr}.footer-inner{display:block;text-align:center}.footer-inner span{display:block;margin:5px}}
 @media(max-width:380px){.hero-copy h1{font-size:53px}.robot-stage{height:300px}.hero-bottom{gap:7px}.stat small{font-size:6px}.features{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.robot-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:0}#robotCanvas{z-index:1}.robot-hint{z-index:2}
 </style>
 </head>
 <body>
 <nav class="nav"><div class="wrap nav-inner"><a class="brand" href="#top"><span class="brand-mark"></span><span>ANDIKA<small>PERSONAL PORTFOLIO</small></span></a><button class="menu-btn" id="menuBtn" aria-label="Buka navigasi">☰</button><div class="navlinks" id="navLinks"><a class="active" href="#top">OVERVIEW</a><a href="#technology">TECHNOLOGY</a><a href="#capabilities">AI CAPABILITIES</a><a href="#gallery">GALLERY</a></div><a class="nav-cta" href="#profiles">CONNECT <span>↗</span></a></div></nav>
 <header class="hero" id="top"><div class="wrap"><div class="frame"><div class="hero-grid">
 <div class="hero-copy"><div class="kicker">NEXT GENERATION · PERSONAL PROFILE</div><h1>HUMAN<br>TECHNOLOGY<br>CREATOR</h1><div class="hero-sub">INTELLIGENCE&nbsp; / &nbsp;SOFTWARE&nbsp; / &nbsp;INNOVATION</div><p>Membangun solusi digital melalui eksplorasi artificial intelligence, software engineering, automation, dan teknologi masa depan.</p><a class="watch" href="#technology"><span class="play">▶</span><span>EXPLORE<br>MY JOURNEY</span></a></div>
-<div class="robot-stage" id="robotStage"><canvas id="robotCanvas" aria-label="Robot humanoid 3D interaktif NEXUS"></canvas><div class="robot-hint">DRAG / MOVE POINTER TO INTERACT</div></div>
+<div class="robot-stage" id="robotStage"><img id="robotFallback" class="robot-fallback" src="https://mint.gg/free-3d-models/white-humanoid-robot-transparent.webp" alt="NEXUS humanoid robot preview"><canvas id="robotCanvas" aria-label="Robot humanoid 3D interaktif NEXUS"></canvas><div class="robot-hint">DRAG / MOVE POINTER TO INTERACT</div></div>
 <div class="features">
 <div class="feature"><div class="feature-thumb"><svg viewBox="0 0 64 64"><path d="M12 46 22 17l10 17 10-22 10 34M17 46h34M22 17l10 17"/></svg></div><strong>Artificial<br>Intelligence</strong><span class="plus">+</span></div>
 <div class="feature"><div class="feature-thumb"><svg viewBox="0 0 64 64"><rect x="13" y="12" width="38" height="40" rx="7"/><path d="M23 25h18M23 33h18M23 41h10"/></svg></div><strong>Software<br>Engineering</strong><span class="plus">+</span></div>
@@ -78,10 +79,11 @@ const sections=[...document.querySelectorAll('header[id],section[id]')],links=[.
 const activeObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}}),{rootMargin:'-35% 0px -55% 0px'});
 sections.forEach(s=>activeObserver.observe(s));
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
-const canvas=document.getElementById('robotCanvas'),stage=document.getElementById('robotStage');
+const canvas=document.getElementById('robotCanvas'),stage=document.getElementById('robotStage'),fallback=document.getElementById('robotFallback');
 if(canvas&&stage){
  let renderer,frame=0,robot=null,active=false;
  try{
@@ -130,11 +132,13 @@ if(canvas&&stage){
    camera.position.set(.02,2.48,4.18);
    camera.lookAt(0,2.28,0);
    active=true;
+   if(fallback)fallback.style.display='none';
    if(status)status.textContent='MOVE POINTER · TAP TO INTERACT';
   },xhr=>{
    if(status&&xhr.total)status.textContent='LOADING 3D MODEL · '+Math.round(xhr.loaded/xhr.total*100)+'%';
   },err=>{
    console.error('NEXUS GLB load failed',err);
+   if(fallback)fallback.style.display='block';
    if(status)status.textContent='3D MODEL UNAVAILABLE · CHECK CONNECTION';
   });
   const resize=()=>{
@@ -178,7 +182,7 @@ if(canvas&&stage){
   }
   animate(0);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame)}else if(active)animate(performance.now())});
- }catch(error){console.error('NEXUS Three.js initialization failed',error);const status=stage.querySelector('.robot-hint');if(status)status.textContent='3D ENGINE FAILED TO START';}
+ }catch(error){console.error('NEXUS Three.js initialization failed',error);if(fallback)fallback.style.display='block';const status=stage.querySelector('.robot-hint');if(status)status.textContent='3D ENGINE FAILED TO START';}
 }
 </script>
 </body></html>
